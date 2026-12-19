@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ibrahim-web-studio.github.io/fatikchhari-eye-hospital/sitemap.xml
