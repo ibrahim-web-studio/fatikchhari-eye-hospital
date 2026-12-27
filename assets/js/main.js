@@ -15,6 +15,15 @@
       var open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', open ? 'মেনু বন্ধ করুন' : 'মেনু খুলুন');
+      if (open) {
+        var first = nav.querySelector('a');
+        if (first) first.focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!nav.classList.contains('open')) return;
+      if (nav.contains(event.target) || toggle.contains(event.target)) return;
+      closeMenu();
     });
     nav.addEventListener('click', function (event) {
       if (event.target.closest && event.target.closest('a')) closeMenu();
@@ -120,8 +129,8 @@
       var error = document.getElementById(errorId);
       if (error) error.hidden = !invalid;
       input.setAttribute('aria-invalid', String(invalid));
-      if (invalid) input.setAttribute('aria-describedby', errorId);
-      else input.removeAttribute('aria-describedby');
+      var described = errorId === 'phone-error' ? 'phone-hint phone-error' : errorId;
+      input.setAttribute('aria-describedby', described);
       return !invalid;
     };
 
@@ -238,6 +247,7 @@
     button.addEventListener('click', function () {
       var dialog = document.getElementById(button.getAttribute('data-dialog'));
       if (!dialog) return;
+      dialog._trigger = button;
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
     });
@@ -247,6 +257,9 @@
     if (close) close.addEventListener('click', function () { dialog.close(); });
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', function () {
+      if (dialog._trigger) dialog._trigger.focus();
     });
   });
 
@@ -283,6 +296,7 @@
     };
     openers.forEach(function (btn, i) {
       btn.addEventListener('click', function () {
+        box._trigger = btn;
         show(i);
         if (typeof box.showModal === 'function') box.showModal();
         else box.setAttribute('open', '');
@@ -291,6 +305,7 @@
     document.getElementById('lightbox-prev').addEventListener('click', function () { show(current - 1); });
     document.getElementById('lightbox-next').addEventListener('click', function () { show(current + 1); });
     box.querySelector('.lightbox-close').addEventListener('click', function () { box.close(); });
+    box.addEventListener('close', function () { if (box._trigger) box._trigger.focus(); });
     box.addEventListener('click', function (event) { if (event.target === box) box.close(); });
     box.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowLeft') show(current - 1);
